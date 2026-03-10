@@ -1,0 +1,11 @@
+package com.example.shopping.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import com.example.shopping.model.Account;
+
+public interface AccountRepository extends JpaRepository<Account, Integer> {
+    @Query()
+    
+}

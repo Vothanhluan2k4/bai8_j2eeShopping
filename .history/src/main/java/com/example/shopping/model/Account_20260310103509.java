@@ -1,0 +1,35 @@
+package com.example.shopping.model;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import lombok.Data;
+
+@Data
+@Entity
+public class Account {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column
+    private String login_name;
+
+    @Column
+    private String password;
+    @ManyToMany(fetch = FetchType.EAGER)
+
+    @JoinTable(name = "account_role",
+            joinColumns = @J
+    private Set<Role> roles = new HashSet<>();        
+
+
+}
