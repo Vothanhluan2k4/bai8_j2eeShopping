@@ -58,6 +58,11 @@
             <td th:text="${product.price}"></td>
             <td th:text="${product.category != null ? product.category.name : 'Chưa chọn'}"></td>
             <td>
+                <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                    <input type="hidden" name="quantity" value="1">
+                    <button class="btn btn-primary btn-sm" type="submit">🛒 Thêm</button>
+                </form>
+                                
                 <a th:href="@{|/products/${product.id}/edit|}"
                    class="btn btn-warning btn-sm">Sửa</a>
 
@@ -69,7 +74,27 @@
         </tr>
         </tbody>
     </table>
+    <!-- Pagination -->
+<nav class="mt-4" th:if="${totalPages != null and totalPages > 1}">
+    <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+            <a class="page-link" th:href="@{/products/search(key=${key}, sort=${sort}, categoryId=${categoryId}, page=${currentPage - 1})}">Prev</a>
+        </li>
 
+        <li class="page-item"
+            th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+            th:classappend="${i == currentPage} ? 'active'">
+            <a class="page-link"
+               th:href="@{/products/search(key=${key}, sort=${sort}, categoryId=${categoryId}, page=${i})}"
+               th:text="${i + 1}">
+            </a>
+        </li>
+
+        <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+            <a class="page-link" th:href="@{/products/search(key=${key}, sort=${sort}, categoryId=${categoryId}, page=${currentPage + 1})}">Next</a>
+        </li>
+    </ul>
+</nav>
 </div>
 
 </body>

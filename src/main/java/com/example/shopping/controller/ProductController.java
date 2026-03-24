@@ -6,6 +6,7 @@ import com.example.shopping.service.CategoryService;
 import com.example.shopping.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,7 +38,7 @@ public class ProductController {
     private String uploadDir;
 
     public ProductController(ProductService productService,
-                             CategoryService categoryService) {
+            CategoryService categoryService) {
         this.productService = productService;
         this.categoryService = categoryService;
     }
@@ -45,11 +48,11 @@ public class ProductController {
         return categoryService.findAll();
     }
 
-    @GetMapping
-    public String list(Model model) {
-        model.addAttribute("products", productService.findAll());
-        return "product/products";
-    }
+    // @GetMapping
+    // public String list(Model model) {
+    // model.addAttribute("products", productService.findAll());
+    // return "product/products";
+    // }
 
     @GetMapping("/create")
     public String showCreateForm(Model model) {
@@ -61,10 +64,9 @@ public class ProductController {
 
     @PostMapping("/create")
     public String create(@Valid @ModelAttribute("product") Product product,
-                         BindingResult bindingResult,
-                         RedirectAttributes redirectAttributes,
-                         @RequestParam(value = "imageFile", required = false)
-                         MultipartFile imageFile) {
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile) {
 
         if (bindingResult.hasErrors()) {
             return "product/create";
@@ -111,8 +113,7 @@ public class ProductController {
             @PathVariable int id,
             @Valid @ModelAttribute("product") Product product,
             BindingResult bindingResult,
-            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile
-    ) {
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile) {
 
         if (bindingResult.hasErrors()) {
             return "product/edit";
@@ -144,7 +145,6 @@ public class ProductController {
         return "redirect:/products";
     }
 
-
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable int id, RedirectAttributes redirectAttributes) {
         if (productService.findById(id).isPresent()) {
@@ -154,5 +154,35 @@ public class ProductController {
             redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy sản phẩm");
         }
         return "redirect:/products";
+    }
+
+    @GetMapping
+    public String list(@RequestParam(required = false) String sort,
+            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(defaultValue = "0") int page,
+            Model model) {
+        Page<Product> productPage = productService.search("", sort, categoryId, PageRequest.of(page, 5));
+        model.addAttribute("products", productPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", productPage.getTotalPages());
+        model.addAttribute("sort", sort);
+        model.addAttribute("categoryId", categoryId);
+        return "product/products";
+    }
+
+    @GetMapping("/search")
+    public String search(@RequestParam(required = false) String key,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(defaultValue = "0") int page,
+            Model model) {
+        Page<Product> productPage = productService.search(key, sort, categoryId, PageRequest.of(page, 5));
+        model.addAttribute("products", productPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", productPage.getTotalPages());
+        model.addAttribute("key", key);
+        model.addAttribute("sort", sort);
+        model.addAttribute("categoryId", categoryId);
+        return "product/products";
     }
 }
